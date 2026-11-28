@@ -123,10 +123,19 @@ The public repository starts at 1.0. The local history (with old notes, the earl
 - [ ] Create the repository on GitHub and publish `main` (VS Code: Source Control → Publish Branch → public); replace `<repository URL>` in `README.md`
 - [ ] Continue all later work on top of `main`; never push `archive/pre-1.0`, never `git push --all`
 
+### Review fixes (PR raycast/extensions#34101, Greptile)
+
+- [x] Stage 1: forms save before closing, missed device change retried, `$schema`, `showFailureToast`, dev files out of `extension/`
+- [x] Stage 2: unambiguous name matching, no duplicate ranks after a UID change, stale automatic runs skipped
+- [x] Stage 3: `useCachedPromise` in the device list
+- [x] Stage 4: Swift package (extensions-swift-tools) replaces `assets/audio-devices` and `assets/sound-control`
+- [x] Stage 5: hardware test of the Swift build (switching, system sounds, volume, mute, Bluetooth, USB, sleep)
+- [ ] Update the PR (`npm run publish`), reply to each finding, Retrigger Greptile, Ready for review
+
 ### 7. Submission
 
 - [x] Keep files that do not belong in the Store out of the published folder: the extension lives in `extension/`, and `CLAUDE.md`, `TODO.md`, `UPSTREAM.md`, `docs/` stay at the repo root (`npm run publish` copies the whole folder it runs in and ignores `.gitignore`)
-- [ ] Before publishing: `find extension -name .DS_Store -delete` (macOS recreates them; publish copies ignored files too)
+- [ ] Before publishing: `rm -rf extension/swift/.raycast-swift-build extension/swift/.build` and `find extension -name .DS_Store -delete` (macOS recreates them; publish copies ignored files too)
 - [ ] `npm run build` (`ray build`), `npm run lint` in `extension/`, `npm test` in the root; then `npm run publish` (opens a PR to raycast/extensions; `author` = `Neideltern`)
 - [ ] Answer review comments; after merge, update `CHANGELOG.md` and run `npx @raycast/api@latest pull-contributions` before the next change
 - [ ] After release: disable or uninstall the dev build and the original "Set Audio Device" on your own Mac

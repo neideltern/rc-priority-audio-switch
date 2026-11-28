@@ -34,7 +34,11 @@ import { displayName } from "./priority/meta";
 const INTERVAL_MS = 60_000;
 
 /** A pinned volume is restored when it drifts by this many percentage points or more. */
-const PINNED_VOLUME_TOLERANCE = 2;
+export const PINNED_VOLUME_TOLERANCE = 2;
+
+/** Whether a pinned volume has drifted far enough to be restored (`volume` 0–1, `level` 0–100). */
+export const pinnedVolumeDrifted = (volume: number, level: number) =>
+  Math.abs(Math.round(volume * 100) - level) >= PINNED_VOLUME_TOLERANCE;
 
 /**
  * One decide() run for a direction: switch if needed and store the snapshot. Also used by the open device list.
@@ -79,7 +83,8 @@ export async function applyPriorities(type: IOType) {
   await setSnapshot(type, makeSnapshot(refs, currentUid, now.ts));
 }
 
-async function restorePinnedVolumes(type: IOType) {
+/** Set every connected device with a pinned volume back to it. Also used by the open device list. */
+export async function restorePinnedVolumes(type: IOType) {
   const pinned = await getAllPinnedVolumes(type);
   if (pinned.size === 0) return;
 
@@ -88,7 +93,7 @@ async function restorePinnedVolumes(type: IOType) {
     const level = pinned.get(device.uid);
     const volume = volumes[device.id]?.volume;
     if (level == null || volume == null) continue;
-    if (Math.abs(Math.round(volume * 100) - level) >= PINNED_VOLUME_TOLERANCE) {
+    if (pinnedVolumeDrifted(volume, level)) {
       await setVolume(type, device.id, level / 100).catch((error) =>
         console.error(`Could not restore the volume of ${device.name}:`, error),
       );

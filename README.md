@@ -79,7 +79,7 @@ npm run lint
 npm run build
 ```
 
-`npm run build-sound-control` (in `extension/`) compiles `swift/sound-control.swift` into `assets/sound-control` when the Swift source changes (needs Xcode or the Command Line Tools).
+Core Audio access is a Swift package in `extension/swift/`. `npm run dev` and `npm run build` compile it (needs Xcode 16.3 or later); there are no binaries in the repository.
 
 ## Credits and license
 

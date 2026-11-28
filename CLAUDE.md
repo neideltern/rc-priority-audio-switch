@@ -26,9 +26,9 @@ User's examples (they are the unit tests in `tests/decide.test.cjs`, repo root):
 ## Code map (`src/`)
 - Commands: `set-output-device.tsx` / `set-input-device.tsx` (the device list), `auto-switch.ts` (background,
   `interval: "1m"`), `cycle-output-device.ts` / `cycle-input-device.ts` (no-view, hotkey).
-- `audio-device.ts`: the only place that talks to macOS. `getDevices`, `getDefaultDevice`, `setDefaultDevice` (output
-  also moves system sounds when the "System Sounds" preference is on), `getAllVolumeInfo`, `setVolume`,
-  `toggleMute`, `transportLabel`.
+- `audio-device.ts`: the only place that talks to macOS, through the Swift package. `getDeviceState`, `getDevices`,
+  `getDefaultDevice`, `setDefaultDevice` (output also moves system sounds when the "System Sounds" preference is on),
+  `getAllVolumeInfo`, `setVolume`, `toggleMute`, `transportLabel`, `errorMessage`.
 - `auto-switcher.ts`: one background run for both directions: `decide()` → switch → store snapshot, then restore
   pinned volumes.
 - `cycle-device.ts`: Cycle commands.
@@ -53,13 +53,14 @@ User's examples (they are the unit tests in `tests/decide.test.cjs`, repo root):
 - A manual switch (list or cycle) calls `recordCurrentDevice`, which stores the full device state so the next
   background run does not undo it.
 
-## Binaries (`assets/`)
-- `audio-devices`: from npm `@spotxyz/macos-audio-devices` 1.5.0 (MIT, universal). `scripts/copy-binary.js` copies it
-  on `npm run dev` / `npm run build`.
-- `sound-control`: our build of `swift/sound-control.swift` (Core Audio volume and mute; commands `all`, `volume`,
-  `mute … toggle`). After changing the Swift source run `npm run build-sound-control` and commit the binary
-  (arm64 only; Raycast requires Apple silicon).
-- Both are copied to `environment.supportPath` before use.
+## Swift package (`swift/`)
+- Core Audio access is a Swift package built with `extensions-swift-tools` (Package.swift, `Sources/AudioControl/`).
+  `src/audio-device.ts` imports it with `swift:../swift`, so `ray build` / `ray develop` compile it (Xcode 16.3+).
+- Functions (`@raycast`, Promise on the TS side): `deviceState`, `setDefaultDevice(direction, id, systemSounds)`,
+  `volumes`, `setVolume(direction, id, percent)`, `toggleMute`. A thrown `AudioError` rejects with its message in
+  `stderr` (`errorMessage` reads it).
+- No binaries in the repo (Store rule). Build output (`swift/.raycast-swift-build`, `swift/.build`) is git-ignored;
+  delete it before `npm run publish`.
 
 ## Icons
 Tabler Icons (MIT) from the root dev dependency `@tabler/icons`, copied by `npm run copy-icons` (repo root) into
@@ -74,15 +75,15 @@ from, and the defaults). Outline stroke 1.75, `currentColor` → black for tinti
 
 ## Upstream
 - raycast/extensions, `extensions/audio-device/`, commit `4cf8ae0ff9f45cd7d803a924b967007516d03ca6` (2026-10-05).
-- License: MIT © 2021 Raycast. The root `LICENSE` has the full text (Raycast, benvp, this fork, macos-audio-devices,
-  Tabler Icons). The Store folder has no own LICENSE: `extension/THIRD_PARTY_NOTICES.md` keeps the Raycast/benvp,
-  macos-audio-devices and Tabler Icons notices. `package.json` license must stay `MIT`.
+- License: MIT © 2021 Raycast. The root `LICENSE` has the full text (Raycast, benvp, this fork, Tabler Icons). The
+  Store folder has no own LICENSE: `extension/THIRD_PARTY_NOTICES.md` keeps the Raycast/benvp and Tabler Icons
+  notices. `package.json` license must stay `MIT`.
 
 ## Raycast rules that matter here
 - Tooling: Node ≥ 22.14; `npm run dev` (stays installed after stopping), `npm run lint`, `npm run build` (in `extension/`), `npm test` (root),
   `npm run publish`, `npx @raycast/api@latest pull-contributions`. Keep `@raycast/api` on the latest version.
 - Store: similar extensions are rejected unless the value is different; the case is made in the PR description.
-- No opaque binaries: keep the Swift source and the build script next to the binary.
+- No committed binaries: native code is the Swift package, compiled by `ray build`.
 - No unused assets; Title Case for commands and actions; US English; `CHANGELOG.md` entries with `{PR_MERGE_DATE}`.
 - Screenshots: `metadata/`, 2000×1250 PNG, 3–6, no dark mode. Icon: own 512×512 PNG.
 

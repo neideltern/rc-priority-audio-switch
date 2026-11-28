@@ -17,7 +17,7 @@ Adds **Priority Audio Switch**: you rank your output and input devices (1–5), 
 
 **Why a separate extension.** It started as a fork of Set Audio Device (benvp/audio-device) and keeps its device and volume code, credited in the README and `THIRD_PARTY_NOTICES.md`. It replaces the core idea of the original (one default device plus enforcement) instead of adding an option to it, so a separate extension seemed cleaner for both. If you would rather have this as a mode inside Set Audio Device, I'm happy to rework it as a PR there.
 
-**Binaries.** `assets/audio-devices` comes from the npm package `@spotxyz/macos-audio-devices` (MIT) and is copied by `scripts/copy-binary.js`. `assets/sound-control` is built from `swift/sound-control.swift` with `npm run build-sound-control`. Icons are Tabler Icons (MIT), copied by a script in the author's repository.
+**No binaries.** Core Audio access (device list, default device, volume, mute) is a Swift package in `swift/` built with extensions-swift-tools, so `ray build` compiles it from source. Icons are Tabler Icons (MIT), copied by a script in the author's repository.
 
 ## Screencast
 
@@ -31,4 +31,4 @@ Adds **Priority Audio Switch**: you rank your output and input devices (1–5), 
 - [ ] I checked that files in the `assets` folder are used by the extension itself
 - [ ] I checked that assets used by the `README` are placed outside of the `metadata` folder
 
-Notes for the checklist: every file in `assets/` is used (the two binaries, `extension-icon.png`, and the Tabler SVGs listed in `tools/copy-icons.js` of the author's repository); the README has no images.
+Notes for the checklist: every file in `assets/` is used (`extension-icon.png` and the Tabler SVGs listed in `tools/copy-icons.js` of the author's repository); the README has no images.

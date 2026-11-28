@@ -11,7 +11,7 @@ import {
   getDeviceState,
   transportLabel,
 } from "./audio-device";
-import { applyPriorities } from "./auto-switcher";
+import { applyPriorities, pinnedVolumeDrifted, restorePinnedVolumes } from "./auto-switcher";
 import { CustomizeDeviceAction } from "./customize-device";
 import { DISCONNECTED_TINT, getAccessories, getDisconnectedAccessories } from "./device-accessories";
 import {
@@ -200,6 +200,26 @@ export function DeviceList({ ioType }: { ioType: IOType }) {
     .sort((a, b) => a.name.localeCompare(b.name))
     .sort((a, b) => sortKey(a) - sortKey(b))
     .filter((device) => store.isShowingHidden || !hidden.has(device.uid));
+
+  // A pinned volume that changed (volume keys, another app) is set back at once while the list is open; otherwise
+  // the background run does it within a minute.
+  const pinnedKey = JSON.stringify([...store.pinned]);
+  const restoring = useRef(false);
+  useEffect(() => {
+    if (restoring.current) return;
+    const drifted = connected.some((device) => {
+      const level = store.pinned.get(device.uid);
+      const volume = audio.volumes[device.id]?.volume;
+      return level != null && volume != null && pinnedVolumeDrifted(volume, level);
+    });
+    if (!drifted) return;
+    restoring.current = true;
+    restorePinnedVolumes(ioType)
+      .then(audio.retry)
+      .catch((error) => console.error("Restoring pinned volumes failed:", error))
+      .finally(() => (restoring.current = false));
+    // Runs when the volumes or the pinned levels change; the device list comes from the same render.
+  }, [audio.volumes, pinnedKey]);
 
   // Reads keep failing while the last known devices are shown: say so once, not on every refresh.
   const hasData = !!audio.data;
