@@ -15,8 +15,8 @@ You need:
 Then run:
 
 ```bash
-git clone <repository URL> priority-audio-switch
-cd priority-audio-switch/extension
+git clone https://github.com/neideltern/rc-priority-audio-switch.git
+cd rc-priority-audio-switch/extension
 npm install
 npm run dev
 ```
@@ -34,7 +34,7 @@ If you also use the Store extension Set Audio Device, turn off its enforce comma
 ### Updating
 
 ```bash
-cd priority-audio-switch
+cd rc-priority-audio-switch
 git pull
 cd extension
 npm install
