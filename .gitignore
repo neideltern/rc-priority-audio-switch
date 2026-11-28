@@ -1,0 +1,4 @@
+# The extension has its own .gitignore in extension/.
+.DS_Store
+node_modules/
+raycast-env.d.ts
