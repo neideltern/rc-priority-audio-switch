@@ -60,7 +60,7 @@ User's examples (they are the unit tests in `tests/decide.test.cjs`, repo root):
   `volumes`, `setVolume(direction, id, percent)`, `toggleMute`. A thrown `AudioError` rejects with its message in
   `stderr` (`errorMessage` reads it).
 - No binaries in the repo (Store rule). Build output (`swift/.raycast-swift-build`, `swift/.build`) is git-ignored;
-  delete it before `npm run publish`.
+  delete it, and `assets/compiled_raycast_swift`, before `npm run publish`.
 
 ## Icons
 Tabler Icons (MIT) from the root dev dependency `@tabler/icons`, copied by `npm run copy-icons` (repo root) into

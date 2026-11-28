@@ -135,7 +135,7 @@ The public repository starts at 1.0. The local history (with old notes, the earl
 ### 7. Submission
 
 - [x] Keep files that do not belong in the Store out of the published folder: the extension lives in `extension/`, and `CLAUDE.md`, `TODO.md`, `UPSTREAM.md`, `docs/` stay at the repo root (`npm run publish` copies the whole folder it runs in and ignores `.gitignore`)
-- [ ] Before publishing: `rm -rf extension/swift/.raycast-swift-build extension/swift/.build` and `find extension -name .DS_Store -delete` (macOS recreates them; publish copies ignored files too)
+- [ ] Before publishing: `rm -rf extension/swift/.raycast-swift-build extension/swift/.build extension/assets/compiled_raycast_swift` and `find extension -name .DS_Store -delete` (macOS recreates them; publish copies ignored files too)
 - [ ] `npm run build` (`ray build`), `npm run lint` in `extension/`, `npm test` in the root; then `npm run publish` (opens a PR to raycast/extensions; `author` = `Neideltern`)
 - [ ] Answer review comments; after merge, update `CHANGELOG.md` and run `npx @raycast/api@latest pull-contributions` before the next change
 - [ ] After release: disable or uninstall the dev build and the original "Set Audio Device" on your own Mac
