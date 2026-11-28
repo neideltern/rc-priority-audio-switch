@@ -20,7 +20,7 @@ repository's commits `65ea76f`, `985e446`, `c8dcef8` and `20f2b7e`; the PR gets 
 
 **4. P1 Automatic work undoes manual choices**
 
-> Fixed. `applyPriorities` re-reads the snapshot before it switches or writes anything and compares it with the one it started from (`sameSnapshot`). If a manual selection or another run stored a newer snapshot in the meantime, the run changes nothing and the next run decides from the new state.
+> Fixed. Switches are now serialized per direction across commands (`src/switch-lock.ts`): a lock file in the support folder, created with the exclusive `wx` flag. `applyPriorities` runs only when no other switch is in progress (otherwise it is skipped, since that run does the same work); Select Device and Cycle wait for a running automatic switch and then apply the manual choice, so it always lands last. As a safety net, `applyPriorities` still compares the snapshot it started from with the stored one (`sameSnapshot`) and changes nothing if it is stale.
 
 **5. P1 Failed saves lose form input**
 
@@ -55,7 +55,7 @@ repository's commits `65ea76f`, `985e446`, `c8dcef8` and `20f2b7e`; the PR gets 
 > 1. Both bundled binaries are replaced by a Swift package (`swift/`, extensions-swift-tools) that `ray build` compiles from source; the npm binary dependency is removed.
 > 2. The list reconciles priorities with connected devices and stores changed UIDs at once, so no duplicate entries after a UID change.
 > 3. The name fallback in `rankOf` only applies when the match is unambiguous; same-name devices never share a rank.
-> 4. An automatic run that finds a newer snapshot (manual choice meanwhile) changes nothing.
+> 4. Automatic and manual switches are serialized with a cross-process lock; a manual choice is always applied last.
 > 5. Set Priority… and Customize Device close only after a successful save.
 > 6. A device change seen during a run queues another run.
 > 7. Tests, the icon copy script and its dependency moved out of the extension; `LICENSE` replaced by `THIRD_PARTY_NOTICES.md`.

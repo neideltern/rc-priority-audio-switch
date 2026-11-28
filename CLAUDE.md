@@ -39,6 +39,9 @@ User's examples (they are the unit tests in `tests/decide.test.cjs`, repo root):
 - `device-accessories.ts`: right-hand accessories (volume or pinned badge, priority number / bolt / dashed circle).
 - `device-preferences.ts`: everything in LocalStorage, keys `<name>_<input|output>`: `hiddenDevices`,
   `showHiddenDevices`, `priorities`, `snapshot`, `connectModes`, `deviceMeta`, `pinnedVolumes`.
+- `switch-lock.ts`: one switch at a time per direction across processes (lock file in `supportPath`, `wx` flag).
+  `applyPriorities` uses `runIfFree` (skipped while another switch runs); Select Device and Cycle use `runExclusive`
+  (wait up to 5 s, so the manual choice is applied last).
 - `launch-auto-switch.ts`: runs the background command once after a change; tells the user to turn on Background
   Refresh when it fails.
 - `priority/` — pure logic, no Raycast imports, unit-tested with `node --test` (`npm test` in the repo root):

@@ -1,7 +1,7 @@
 # Extension details for the Store PR
 
 `npm run publish` opens a draft PR with Raycast's template (Description, Screencast, Checklist).
-Paste the Description below, add a screencast, tick the checklist, then mark the PR "Ready for review".
+The text to paste as the PR description, ready as is, is in `docs/pr-description.md`; this file keeps the notes.
 
 ---
 
@@ -15,7 +15,7 @@ Adds **Priority Audio Switch**: you rank your output and input devices (1–5), 
 - Cycle Output Device / Cycle Input Device to step through devices with a hotkey
 - Custom names and icons per device; ranked devices stay visible while disconnected
 
-**Why a separate extension.** It started as a fork of Set Audio Device (benvp/audio-device) and keeps its device and volume code, credited in the README and `THIRD_PARTY_NOTICES.md`. It replaces the core idea of the original (one default device plus enforcement) instead of adding an option to it, so a separate extension seemed cleaner for both. If you would rather have this as a mode inside Set Audio Device, I'm happy to rework it as a PR there.
+**Why a separate extension.** It started as a fork of Set Audio Device (benvp/audio-device) and keeps parts of its code, credited in the README and `THIRD_PARTY_NOTICES.md`. It replaces the core idea of the original (one default device plus enforcement) instead of adding an option to it, so a separate extension seemed cleaner for both. If you would rather have this as a mode inside Set Audio Device, I'm happy to rework it as a PR there.
 
 **No binaries.** Core Audio access (device list, default device, volume, mute) is a Swift package in `swift/` built with extensions-swift-tools, so `ray build` compiles it from source. Icons are Tabler Icons (MIT), copied by a script in the author's repository.
 
