@@ -5,7 +5,7 @@ const test = require("node:test");
 const ts = require("typescript");
 
 function load(file) {
-  const source = fs.readFileSync(path.join(__dirname, "../src/priority", file), "utf8");
+  const source = fs.readFileSync(path.join(__dirname, "../extension/src/priority", file), "utf8");
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
   });

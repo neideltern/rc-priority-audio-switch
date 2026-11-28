@@ -1,0 +1,13 @@
+{
+  "name": "rc-priority-audio-switch-dev",
+  "private": true,
+  "description": "Development tools for Priority Audio Switch. They stay in this repository and are not part of the Store extension in extension/.",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "copy-icons": "node tools/copy-icons.js"
+  },
+  "devDependencies": {
+    "@tabler/icons": "3.53.0",
+    "typescript": "^5.9.3"
+  }
+}

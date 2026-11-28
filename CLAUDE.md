@@ -7,7 +7,7 @@ A standalone Raycast extension (author `Neideltern`, slug `priority-audio-switch
 "Set Audio Device" (`benvp/audio-device`) and rebuilt around **per-direction priority lists**: the best connected
 device is used, and a manual choice is kept until a device connects or disconnects.
 
-User's examples (they are the unit tests in `tests/decide.test.cjs`):
+User's examples (they are the unit tests in `tests/decide.test.cjs`, repo root):
 - Output: Wireless headphones = 1, Speakers = 2, Wired headphones = 3.
   No wireless → speakers. Manual switch to wired headphones is kept. When wireless connect → they take over.
 - Input: Desktop mic = 1, Wireless headphones mic = 2, Mac mic = 3.
@@ -18,7 +18,9 @@ User's examples (they are the unit tests in `tests/decide.test.cjs`):
 - `extension/` is the extension. Run npm commands there. `npm run publish` copies that whole folder and ignores
   `.gitignore`, so nothing that must not ship may live in it.
 - Repo root: this file, `TODO.md` (open work and release checklist), `UPSTREAM.md`, `docs/` (screenshot plan in `docs/screenshots.md`, Store PR text in
-  `docs/extension-details.md`), a repo `README.md` with install-from-source steps, and a copy of `LICENSE`.
+  `docs/extension-details.md`), a repo `README.md` with install-from-source steps, the full `LICENSE`, and the
+  development-only parts the Store must not get: `tests/`, `tools/` (`copy-icons.js`, the release script) and a
+  root `package.json` with `npm test` and `npm run copy-icons` (own `npm install`).
 - Code paths below are relative to `extension/`.
 
 ## Code map (`src/`)
@@ -39,7 +41,7 @@ User's examples (they are the unit tests in `tests/decide.test.cjs`):
   `showHiddenDevices`, `priorities`, `snapshot`, `connectModes`, `deviceMeta`, `pinnedVolumes`.
 - `launch-auto-switch.ts`: runs the background command once after a change; tells the user to turn on Background
   Refresh when it fails.
-- `priority/` — pure logic, no Raycast imports, unit-tested with `node --test` (`npm test`):
+- `priority/` — pure logic, no Raycast imports, unit-tested with `node --test` (`npm test` in the repo root):
   - `decide.ts`: `decide(prev snapshot, now, priorities, hidden, intervalMs, switchOnConnect)` → target or null.
     Reasons: hidden-current, device-removed, device-added, woke-from-sleep (gap > 3 intervals), manual-switch,
     no-change. Unranked devices never win, except Switch on Connect devices when they connect.
@@ -58,10 +60,10 @@ User's examples (they are the unit tests in `tests/decide.test.cjs`):
 - Both are copied to `environment.supportPath` before use.
 
 ## Icons
-Tabler Icons (MIT) from the dev dependency `@tabler/icons`, copied by `npm run copy-icons` into
+Tabler Icons (MIT) from the root dev dependency `@tabler/icons`, copied by `npm run copy-icons` (repo root) into
 `assets/icons/system` (state and action icons, never offered to users) and `assets/icons/devices` (the pool users pick
 from, and the defaults). Outline stroke 1.75, `currentColor` → black for tinting. Edit the lists in
-`scripts/copy-icons.js`, rerun, commit the SVGs. No `brand-*` icons.
+`tools/copy-icons.js`, rerun, commit the SVGs. No `brand-*` icons.
 
 ## Git and GitHub
 - The public GitHub repository starts at version 1.0 as a single commit (no earlier history). The local pre-1.0 history is kept on the branch `archive/pre-1.0` and is never pushed. See `TODO.md`, section 6b.
@@ -70,11 +72,12 @@ from, and the defaults). Outline stroke 1.75, `currentColor` → black for tinti
 
 ## Upstream
 - raycast/extensions, `extensions/audio-device/`, commit `4cf8ae0ff9f45cd7d803a924b967007516d03ca6` (2026-10-05).
-- License: MIT © 2021 Raycast. Keep that notice in `LICENSE`, plus benvp and this fork, the macos-audio-devices
-  license and the Tabler Icons license. `package.json` license must stay `MIT`.
+- License: MIT © 2021 Raycast. The root `LICENSE` has the full text (Raycast, benvp, this fork, macos-audio-devices,
+  Tabler Icons). The Store folder has no own LICENSE: `extension/THIRD_PARTY_NOTICES.md` keeps the Raycast/benvp,
+  macos-audio-devices and Tabler Icons notices. `package.json` license must stay `MIT`.
 
 ## Raycast rules that matter here
-- Tooling: Node ≥ 22.14; `npm run dev` (stays installed after stopping), `npm run lint`, `npm run build`, `npm test`,
+- Tooling: Node ≥ 22.14; `npm run dev` (stays installed after stopping), `npm run lint`, `npm run build` (in `extension/`), `npm test` (root),
   `npm run publish`, `npx @raycast/api@latest pull-contributions`. Keep `@raycast/api` on the latest version.
 - Store: similar extensions are rejected unless the value is different; the case is made in the PR description.
 - No opaque binaries: keep the Swift source and the build script next to the binary.

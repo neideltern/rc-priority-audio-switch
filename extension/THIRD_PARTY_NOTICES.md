@@ -1,12 +1,17 @@
-MIT License
+# Third-party notices
 
-Copyright (c) 2021 Raycast
-Copyright (c) 2021 Benjamin von Polheim (benvp) and contributors, "Set Audio Device"
-Copyright (c) 2026 Oda (Neideltern), "Priority Audio Switch"
+Priority Audio Switch is distributed under the MIT License of the raycast/extensions repository. It includes or is
+based on the following works, each under the MIT License. Their notices are kept here as that license requires.
+
+## Set Audio Device
 
 Priority Audio Switch is a fork of the "Set Audio Device" extension
-(https://github.com/raycast/extensions/tree/main/extensions/audio-device),
-published in the raycast/extensions repository under the MIT License.
+(https://github.com/raycast/extensions/tree/main/extensions/audio-device) and keeps parts of its device and volume
+code.
+
+```
+Copyright (c) 2021 Raycast
+Copyright (c) 2021 Benjamin von Polheim (benvp) and contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -25,16 +30,13 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
 
---------------------------------------------------------------------------------
+## macos-audio-devices
 
-Third-party software
+`assets/audio-devices` is the binary of macos-audio-devices 1.5.0 (https://github.com/spotxyz/macos-audio-devices).
 
-assets/audio-devices is the binary of macos-audio-devices 1.5.0
-(https://github.com/spotxyz/macos-audio-devices), distributed under this license:
-
-MIT License
-
+```
 Copyright (c) George Karagkiaouris <gkaragkiaouris2@gmail.com> (https://gkaragkiaouris.tech)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -54,14 +56,14 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
 
---------------------------------------------------------------------------------
+## Tabler Icons
 
-assets/icons/ contains icons from Tabler Icons 3.53.0 (https://tabler.io/icons,
-https://github.com/tabler/tabler-icons), distributed under this license:
+`assets/icons/` contains icons from Tabler Icons 3.53.0 (https://tabler.io/icons,
+https://github.com/tabler/tabler-icons).
 
-MIT License
-
+```
 Copyright (c) 2020-2026 Paweł Kuna
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -81,3 +83,4 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```

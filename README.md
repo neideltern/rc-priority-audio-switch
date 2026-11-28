@@ -56,24 +56,30 @@ In Raycast, open the extension's settings and choose **Uninstall Extension**, th
 | `TODO.md`     | Open work and release checklist.                                        |
 | `CLAUDE.md`   | Project context for Claude Code.                                        |
 | `UPSTREAM.md` | Where the code was forked from.                                         |
-| `tools/`      | Repository scripts (the GitHub 1.0 release).                            |
+| `tests/`      | Unit tests for the priority logic in `extension/src/priority/`.          |
+| `tools/`      | Development scripts: icon copy, the GitHub 1.0 release.                 |
 
 To publish, run `npm run publish` from `extension/`. Raycast copies that whole folder, so keep anything that should not ship outside of it.
 
 ## Development
 
-Run these from `extension/`:
+Tests and the icon copy are development tools, so they live in the repository root, outside the published `extension/`. Run `npm install` once in both places. Then, in the root:
 
 ```bash
 npm test
+npm run copy-icons
+```
+
+`npm run copy-icons` copies the Tabler icons listed in `tools/copy-icons.js` into `extension/assets/icons/`; commit the result.
+
+In `extension/`:
+
+```bash
 npm run lint
 npm run build
 ```
 
-Two build steps are run by hand when their sources change, and the results are committed:
-
-- `npm run build-sound-control` compiles `swift/sound-control.swift` into `assets/sound-control` (needs Xcode or the Command Line Tools).
-- `npm run copy-icons` copies the Tabler icons listed in `scripts/copy-icons.js` into `assets/icons/`.
+`npm run build-sound-control` (in `extension/`) compiles `swift/sound-control.swift` into `assets/sound-control` when the Swift source changes (needs Xcode or the Command Line Tools).
 
 ## Credits and license
 

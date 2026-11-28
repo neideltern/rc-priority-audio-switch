@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Copy the Tabler Icons the extension uses from the @tabler/icons package into assets/icons.
-// Run `npm run copy-icons` after changing the lists or the package version, then commit assets/icons.
+// Copy the Tabler Icons the extension uses from the @tabler/icons package into extension/assets/icons.
+// Development only, so it lives outside extension/ (the Store gets that folder). Run `npm run copy-icons` in the
+// repository root after changing the lists or the package version, then commit extension/assets/icons.
 //
 // - assets/icons/system:  state icons the extension draws itself (priority numbers, hidden, muted, …).
 //                         Never offered in Customize Device.
@@ -65,7 +66,7 @@ const DEVICES = [
 const STROKE_WIDTH = "1.75";
 
 const source = path.join(__dirname, "..", "node_modules", "@tabler", "icons", "icons");
-const target = path.join(__dirname, "..", "assets", "icons");
+const target = path.join(__dirname, "..", "extension", "assets", "icons");
 
 function read(style, name) {
   const file = path.join(source, style, `${name}.svg`);

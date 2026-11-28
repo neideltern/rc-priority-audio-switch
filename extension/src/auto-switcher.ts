@@ -1,6 +1,7 @@
 // Enable Auto Switch: one background run for both directions. Applies the priorities with decide() and keeps
 // pinned volumes in place.
 import { environment, LaunchType, showToast, Toast, updateCommandMetadata } from "@raycast/api";
+import { showFailureToast } from "@raycast/utils";
 import {
   type IOType,
   errorMessage,
@@ -125,7 +126,7 @@ export async function runAutoSwitch() {
   await updateCommandMetadata({ subtitle });
 
   if (environment.launchType === LaunchType.UserInitiated) {
-    if (errors.length > 0) await showToast(Toast.Style.Failure, "Auto Switch failed", errors.join("\n"));
+    if (errors.length > 0) await showFailureToast(errors.join("\n"), { title: "Auto Switch failed" });
     else await showToast(Toast.Style.Success, "Auto Switch is running", subtitle);
   }
 }

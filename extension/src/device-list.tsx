@@ -1,5 +1,6 @@
 // The Output Device / Input Device list.
-import { Action, ActionPanel, Cache, Color, Icon, List, showToast, Toast } from "@raycast/api";
+import { Action, ActionPanel, Cache, Color, Icon, List } from "@raycast/api";
+import { showFailureToast } from "@raycast/utils";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   type AudioDevice,
@@ -111,17 +112,31 @@ function useAudioState(ioType: IOType) {
     .join("|");
   const lastSet = useRef<string | undefined>(undefined);
   const running = useRef(false);
-  useEffect(() => {
-    if (!deviceSet || deviceSet === lastSet.current || running.current) return;
-    const isFirst = lastSet.current === undefined;
-    lastSet.current = deviceSet;
-    if (isFirst) return;
+  // A change seen while a run is in progress: run once more when it finishes, with the devices as they are then.
+  const pending = useRef(false);
+  const runPriorities = useCallback(() => {
+    if (running.current) {
+      pending.current = true;
+      return;
+    }
     running.current = true;
     applyPriorities(ioType)
       .then(refresh)
       .catch((error) => console.error("Applying priorities failed:", error))
-      .finally(() => (running.current = false));
-  }, [deviceSet, ioType, refresh]);
+      .finally(() => {
+        running.current = false;
+        if (pending.current) {
+          pending.current = false;
+          runPriorities();
+        }
+      });
+  }, [ioType, refresh]);
+  useEffect(() => {
+    if (!deviceSet || deviceSet === lastSet.current) return;
+    const isFirst = lastSet.current === undefined;
+    lastSet.current = deviceSet;
+    if (!isFirst) runPriorities();
+  }, [deviceSet, runPriorities]);
 
   const retry = useCallback(() => {
     refresh()
@@ -200,7 +215,7 @@ export function DeviceList({ ioType }: { ioType: IOType }) {
   const hasData = !!audio.data;
   useEffect(() => {
     if (audio.error && hasData) {
-      void showToast(Toast.Style.Failure, "Showing the last known devices", audio.error);
+      void showFailureToast(audio.error, { title: "Showing the last known devices" });
     }
   }, [audio.error, hasData]);
 
