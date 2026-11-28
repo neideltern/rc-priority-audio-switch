@@ -12,7 +12,8 @@ User's examples (they are the unit tests in `tests/decide.test.cjs`, repo root):
   No wireless → speakers. Manual switch to wired headphones is kept. When wireless connect → they take over.
 - Input: Desktop mic = 1, Wireless headphones mic = 2, Mac mic = 3.
   When wireless headphones connect, macOS switches input to their mic → switch back to the best available (desktop mic).
-- If a **hidden** device becomes current → switch to the best available by priority.
+- If a **hidden** device becomes current → switch to the best available by priority; with no ranked or Switch on
+  Connect device, to any visible device (a hidden device never stays current).
 
 ## Repository layout
 - `extension/` is the extension. Run npm commands there. `npm run publish` copies that whole folder and ignores

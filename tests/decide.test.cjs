@@ -144,7 +144,7 @@ test("hidden current device → best available non-hidden", () => {
   assert.deepEqual(r, { target: "speakers", reason: "hidden-current" });
 });
 
-test("hidden current device with no ranked alternative → nothing", () => {
+test("hidden current device with no other visible device → nothing", () => {
   const r = run({
     prevDevices: [H],
     prevCurrent: "wired",
@@ -300,4 +300,18 @@ test("sameSnapshot compares the current device, the time and the devices", () =>
   assert.equal(sameSnapshot(s, makeSnapshot([S], "speakers", 1)), false);
   assert.equal(sameSnapshot(null, null), true);
   assert.equal(sameSnapshot(s, null), false);
+});
+
+// A hidden device must not stay current even when no other device has a priority (ranked mic not connected,
+// macOS picked the hidden AirPods mic, the Mac mic is unranked).
+test("hidden current device with only unranked alternatives → any visible device", () => {
+  const r = run({
+    prevDevices: [M, WM],
+    prevCurrent: "mac-mic",
+    devices: [M, WM],
+    current: "bt-mic",
+    priorities: [D],
+    hidden: ["bt-mic"],
+  });
+  assert.deepEqual(r, { target: "mac-mic", reason: "hidden-current" });
 });
