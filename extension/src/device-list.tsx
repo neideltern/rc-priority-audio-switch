@@ -1,6 +1,6 @@
 // The Output Device / Input Device list.
-import { Action, ActionPanel, Cache, Color, Icon, List } from "@raycast/api";
-import { showFailureToast } from "@raycast/utils";
+import { Action, ActionPanel, Color, Icon, List } from "@raycast/api";
+import { showFailureToast, useCachedPromise } from "@raycast/utils";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   type AudioDevice,
@@ -39,70 +39,46 @@ import { displayName } from "./priority/meta";
 /** How often the open list re-reads devices and volumes, to show changes made outside the list. */
 const REFRESH_MS = 2000;
 
-const cache = new Cache();
+/** `current` is missing when the direction has no devices. Volumes are keyed by Core Audio ID. */
+type AudioState = { devices: AudioDevice[]; current?: AudioDevice; volumes: Record<string, VolumeInfo> };
 
-function readCache<T>(key: string): T | undefined {
-  const raw = cache.get(key);
-  if (!raw) return undefined;
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return undefined;
-  }
+async function readAudioState(ioType: IOType): Promise<AudioState> {
+  const [{ devices, current }, volumes] = await Promise.all([getDeviceState(ioType), getAllVolumeInfo(ioType)]);
+  return { devices, current, volumes };
 }
 
-/** `current` is missing when the direction has no devices. */
-type DeviceState = { devices: AudioDevice[]; current?: AudioDevice };
+/** The same object for the same content, so effects that depend on it do not run on every periodic read. */
+function useStable<T>(value: T): T {
+  const last = useRef<{ json: string; value: T }>(undefined);
+  const json = JSON.stringify(value) ?? "";
+  if (last.current?.json !== json) last.current = { json, value };
+  return last.current.value;
+}
 
 /**
- * Devices, the current device and volumes. The last result is cached so the list opens without a spinner, and it
- * is re-read every REFRESH_MS while the list is open (a device connects, macOS or Auto Switch changes the device).
- * State only changes when the data does, so the periodic read does not re-render the list. `error` is the message of
- * the last failed read, cleared by the next good one.
+ * Devices, the current device and volumes, through `useCachedPromise`: the last result is cached so the list opens
+ * without a spinner, and it is re-read every REFRESH_MS while the list is open (a device connects, macOS or Auto
+ * Switch changes the device). `error` is the message of the last failed read, cleared by the next good one; it is
+ * shown by the list, not as a toast on every failed read.
  */
 function useAudioState(ioType: IOType, onPrioritiesApplied?: () => void) {
-  const devicesKey = `devices_${ioType}`;
-  const volumesKey = `volumes_${ioType}`;
-  const [devices, setDevices] = useState(() => readCache<DeviceState>(devicesKey));
-  const [volumes, setVolumes] = useState(() => readCache<Record<string, VolumeInfo>>(volumesKey) ?? {});
-  const [error, setError] = useState<string>();
-  const last = useRef({ devices: cache.get(devicesKey) ?? "", volumes: cache.get(volumesKey) ?? "" });
+  const { data, error, isLoading, revalidate } = useCachedPromise(readAudioState, [ioType], {
+    keepPreviousData: true,
+    onError: (error) => console.error("Reading audio devices failed:", error),
+  });
 
-  const refresh = useCallback(async () => {
-    const [{ devices: list, current }, info] = await Promise.all([getDeviceState(ioType), getAllVolumeInfo(ioType)]);
-    const devicesJson = JSON.stringify({ devices: list, current });
-    if (devicesJson !== last.current.devices) {
-      last.current.devices = devicesJson;
-      cache.set(devicesKey, devicesJson);
-      setDevices({ devices: list, current });
-    }
-    const volumesJson = JSON.stringify(info);
-    if (volumesJson !== last.current.volumes) {
-      last.current.volumes = volumesJson;
-      cache.set(volumesKey, volumesJson);
-      setVolumes(info);
-    }
-  }, [ioType, devicesKey, volumesKey]);
-
+  // Periodic re-read; skipped while a read is still running.
+  const loading = useRef(isLoading);
+  loading.current = isLoading;
   useEffect(() => {
-    let busy = false;
-    const tick = async () => {
-      if (busy) return;
-      busy = true;
-      try {
-        await refresh();
-        setError(undefined);
-      } catch (error) {
-        console.error("Reading audio devices failed:", error);
-        setError(errorMessage(error));
-      } finally {
-        busy = false;
-      }
-    };
-    void tick();
-    const timer = setInterval(tick, REFRESH_MS);
+    const timer = setInterval(() => {
+      if (!loading.current) revalidate();
+    }, REFRESH_MS);
     return () => clearInterval(timer);
-  }, [refresh]);
+  }, [revalidate]);
+
+  const devices = useStable(data ? { devices: data.devices, current: data.current } : undefined);
+  const volumes = useStable(data?.volumes ?? {});
 
   // While the list is open, react to connects and disconnects at once instead of waiting for the background run
   // (about once a minute): run the same priority logic when the set of connected devices changes.
@@ -126,7 +102,7 @@ function useAudioState(ioType: IOType, onPrioritiesApplied?: () => void) {
     applyPriorities(ioType)
       .then(() => {
         onApplied.current?.();
-        return refresh();
+        revalidate();
       })
       .catch((error) => console.error("Applying priorities failed:", error))
       .finally(() => {
@@ -136,7 +112,7 @@ function useAudioState(ioType: IOType, onPrioritiesApplied?: () => void) {
           runPriorities();
         }
       });
-  }, [ioType, refresh]);
+  }, [ioType, revalidate]);
   useEffect(() => {
     if (!deviceSet || deviceSet === lastSet.current) return;
     const isFirst = lastSet.current === undefined;
@@ -144,14 +120,7 @@ function useAudioState(ioType: IOType, onPrioritiesApplied?: () => void) {
     if (!isFirst) runPriorities();
   }, [deviceSet, runPriorities]);
 
-  const retry = useCallback(() => {
-    refresh()
-      .then(() => setError(undefined))
-      .catch((error) => setError(errorMessage(error)));
-  }, [refresh]);
-
-  /** `volumes` is keyed by Core Audio ID. */
-  return { data: devices, volumes, error, retry };
+  return { data: devices, volumes, error: error ? errorMessage(error) : undefined, retry: revalidate };
 }
 
 /** Ranked devices that are not connected, shown dimmed so they can still be reordered. */
