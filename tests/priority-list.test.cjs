@@ -112,3 +112,13 @@ test("reconcile matches names across apostrophe styles", () => {
   const list = [e("old", "Jane's AirPods")];
   assert.deepEqual(reconcile(list, [e("new", "Jane’s AirPods")]), [e("new", "Jane’s AirPods")]);
 });
+
+// Review fix: after a UID change the list is reconciled first, so setting the priority moves the entry instead of
+// adding a second one for the same device.
+test("reconcile then setPosition keeps a single entry for a device with a new UID", () => {
+  const stored = [e("old-uid", "Desk Mic"), e("speakers", "Speakers")];
+  const moved = e("new-uid", "Desk Mic");
+  const reconciled = reconcile(stored, [moved, e("speakers", "Speakers")]);
+  const next = setPosition(reconciled, moved, 2);
+  assert.deepEqual(next.map((p) => p.uid), ["speakers", "new-uid"]);
+});

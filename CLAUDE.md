@@ -45,6 +45,8 @@ User's examples (they are the unit tests in `tests/decide.test.cjs`, repo root):
   - `decide.ts`: `decide(prev snapshot, now, priorities, hidden, intervalMs, switchOnConnect)` → target or null.
     Reasons: hidden-current, device-removed, device-added, woke-from-sleep (gap > 3 intervals), manual-switch,
     no-change. Unranked devices never win, except Switch on Connect devices when they connect.
+    `rankOf` falls back to the name only when the match is unambiguous (same-name devices never share a rank).
+    `sameSnapshot`: an automatic run that finds a newer snapshot (manual choice meanwhile) changes nothing.
   - `list.ts`: priority list operations (1–5, `MAX_PRIORITY`), `reconcile` (name fallback when a USB UID changes).
   - `connect-mode.ts`: Switch on Connect (default on for Bluetooth outputs and the headphone jack; input off).
   - `cycle.ts`, `meta.ts` (custom names), `icon-pool.ts` (icon files, default icon by device type and direction).

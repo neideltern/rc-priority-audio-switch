@@ -10,7 +10,7 @@ const { outputText } = ts.transpileModule(source, {
 });
 const mod = { exports: {} };
 new Function("exports", "module", outputText)(mod.exports, mod);
-const { decide, makeSnapshot, rankOf, SLEEP_GAP_INTERVALS } = mod.exports;
+const { decide, makeSnapshot, rankOf, sameSnapshot, SLEEP_GAP_INTERVALS } = mod.exports;
 
 const INTERVAL = 10_000;
 const dev = (uid, name = uid) => ({ uid, name });
@@ -267,4 +267,37 @@ test("manual choice long after the last background run is not mistaken for a wak
 
   const fresh = decide({ prev: makeSnapshot([S, A], "speakers", late), now, priorities, hidden: [], intervalMs: INTERVAL });
   assert.deepEqual(fresh, { target: null, reason: "no-change" });
+});
+
+// Review fix: two devices with the same name must not share a rank.
+test("same-name devices: only the ranked UID gets the rank", () => {
+  const a = dev("usb-a", "USB Audio Device");
+  const b = dev("usb-b", "USB Audio Device");
+  assert.equal(rankOf(a, [a], [a, b]), 0);
+  assert.equal(rankOf(b, [a], [a, b]), -1);
+});
+
+test("same-name devices: an entry with an old UID matches nobody while the name is ambiguous", () => {
+  const entry = dev("old-uid", "USB Audio Device");
+  const a = dev("usb-a", "USB Audio Device");
+  const b = dev("usb-b", "USB Audio Device");
+  assert.equal(rankOf(a, [entry], [a, b]), -1);
+  assert.equal(rankOf(b, [entry], [a, b]), -1);
+});
+
+test("same-name devices: an unranked twin connecting does not trigger a switch", () => {
+  const a = dev("usb-a", "USB Audio Device");
+  const b = dev("usb-b", "USB Audio Device");
+  const r = run({ prevDevices: [S, a], prevCurrent: "speakers", devices: [S, a, b], current: "speakers", priorities: [S, a] });
+  assert.equal(r.target, null);
+});
+
+test("sameSnapshot compares the current device, the time and the devices", () => {
+  const s = makeSnapshot([S, W], "speakers", 1);
+  assert.equal(sameSnapshot(s, makeSnapshot([S, W], "speakers", 1)), true);
+  assert.equal(sameSnapshot(s, makeSnapshot([S, W], "bt-hp", 1)), false);
+  assert.equal(sameSnapshot(s, makeSnapshot([S, W], "speakers", 2)), false);
+  assert.equal(sameSnapshot(s, makeSnapshot([S], "speakers", 1)), false);
+  assert.equal(sameSnapshot(null, null), true);
+  assert.equal(sameSnapshot(s, null), false);
 });

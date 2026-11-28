@@ -23,7 +23,7 @@ import {
   setSnapshot,
 } from "./device-preferences";
 import { switchOnConnectUids } from "./priority/connect-mode";
-import { decide, makeSnapshot } from "./priority/decide";
+import { decide, makeSnapshot, sameSnapshot } from "./priority/decide";
 import { reconcile } from "./priority/list";
 import { displayName } from "./priority/meta";
 
@@ -54,14 +54,20 @@ export async function applyPriorities(type: IOType) {
   if (JSON.stringify(priorities) !== JSON.stringify(stored)) await setPriorityList(type, priorities);
 
   const now = { devices: refs, currentUid: current.uid, ts: Date.now() };
+  const prev = await getSnapshot(type);
   const { target } = decide({
-    prev: await getSnapshot(type),
+    prev,
     now,
     priorities,
     hidden,
     intervalMs: INTERVAL_MS,
     switchOnConnect: switchOnConnectUids(type, devices, await getConnectOverrides(type), priorities),
   });
+
+  // A manual choice (Select Device, Cycle) or another run may have stored a newer snapshot while this run was reading
+  // the devices. This run's decision is then stale: switching or storing its snapshot would undo that choice. Leave
+  // everything as it is; the next run decides from the new snapshot.
+  if (!sameSnapshot(await getSnapshot(type), prev)) return;
 
   let currentUid = current.uid;
   const device = target ? devices.find((d) => d.uid === target) : undefined;

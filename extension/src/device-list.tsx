@@ -31,9 +31,9 @@ import {
   SwitchOnConnectAction,
 } from "./priority-actions";
 import { connectMode, type ConnectMode } from "./priority/connect-mode";
-import { normalizeName, type PriorityEntry } from "./priority/decide";
+import type { PriorityEntry } from "./priority/decide";
 import { resolveDeviceIcon } from "./priority/icon-pool";
-import { priorityNumber } from "./priority/list";
+import { priorityNumber, reconcile } from "./priority/list";
 import { displayName } from "./priority/meta";
 
 /** How often the open list re-reads devices and volumes, to show changes made outside the list. */
@@ -60,7 +60,7 @@ type DeviceState = { devices: AudioDevice[]; current?: AudioDevice };
  * State only changes when the data does, so the periodic read does not re-render the list. `error` is the message of
  * the last failed read, cleared by the next good one.
  */
-function useAudioState(ioType: IOType) {
+function useAudioState(ioType: IOType, onPrioritiesApplied?: () => void) {
   const devicesKey = `devices_${ioType}`;
   const volumesKey = `volumes_${ioType}`;
   const [devices, setDevices] = useState(() => readCache<DeviceState>(devicesKey));
@@ -114,6 +114,9 @@ function useAudioState(ioType: IOType) {
   const running = useRef(false);
   // A change seen while a run is in progress: run once more when it finishes, with the devices as they are then.
   const pending = useRef(false);
+  // applyPriorities can store corrected UIDs (a USB device on another port): the list must re-read them.
+  const onApplied = useRef(onPrioritiesApplied);
+  onApplied.current = onPrioritiesApplied;
   const runPriorities = useCallback(() => {
     if (running.current) {
       pending.current = true;
@@ -121,7 +124,10 @@ function useAudioState(ioType: IOType) {
     }
     running.current = true;
     applyPriorities(ioType)
-      .then(refresh)
+      .then(() => {
+        onApplied.current?.();
+        return refresh();
+      })
       .catch((error) => console.error("Applying priorities failed:", error))
       .finally(() => {
         running.current = false;
@@ -149,11 +155,10 @@ function useAudioState(ioType: IOType) {
 }
 
 /** Ranked devices that are not connected, shown dimmed so they can still be reordered. */
+/** `priorities` must be reconciled with `connected` (UIDs that changed are already updated). */
 function disconnectedRanked(priorities: PriorityEntry[], connected: AudioDevice[], ioType: IOType): AudioDevice[] {
   return priorities
-    .filter(
-      (entry) => !connected.some((d) => d.uid === entry.uid || normalizeName(d.name) === normalizeName(entry.name)),
-    )
+    .filter((entry) => !connected.some((d) => d.uid === entry.uid))
     .map((entry) => ({
       id: entry.uid,
       uid: entry.uid,
@@ -166,8 +171,24 @@ function disconnectedRanked(priorities: PriorityEntry[], connected: AudioDevice[
 const fallbackIcon = (ioType: IOType) => (ioType === "input" ? Icon.Microphone : Icon.SpeakerOn);
 
 export function DeviceList({ ioType }: { ioType: IOType }) {
-  const audio = useAudioState(ioType);
   const store = useDeviceStore(ioType);
+  const audio = useAudioState(ioType, store.reloadPriorities);
+
+  // A ranked device that came back with a new UID (USB on another port) keeps its rank: store the new UID at once,
+  // so the actions below work on it and do not add a second entry for the same device.
+  const connectedDevices = audio.data?.devices;
+  const reconciled = connectedDevices && !store.isLoading ? reconcile(store.priorities, connectedDevices) : undefined;
+  const reconciledJson = reconciled && JSON.stringify(reconciled);
+  const lastReconciled = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!reconciled || !reconciledJson || reconciledJson === JSON.stringify(store.priorities)) return;
+    if (reconciledJson === lastReconciled.current) return; // already tried; a failed write is not retried in a loop
+    lastReconciled.current = reconciledJson;
+    store
+      .changePriorities({ priorities: reconciled })
+      .catch((error) => console.error("Saving priorities failed:", error));
+    // Runs when the reconciled list changes; `reconciled` and `store` are read from that render.
+  }, [reconciledJson]);
 
   // Device chosen in the list, shown as current until the system reports it (or the switch fails).
   const [selectedUid, setSelectedUid] = useState<string>();

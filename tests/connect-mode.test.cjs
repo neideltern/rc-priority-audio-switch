@@ -196,3 +196,10 @@ test("after the active device changed, priorities decide again", () => {
   });
   assert.deepEqual(r, { target: "speakers", reason: "device-added" });
 });
+
+// Review fix: a ranked device does not take Switch on Connect away from an unranked device with the same name.
+test("same-name devices: the unranked twin keeps Switch on Connect", () => {
+  const a = dev("bt-a", "Headphones", "bluetooth");
+  const b = dev("bt-b", "Headphones", "bluetooth");
+  assert.deepEqual(switchOnConnectUids("output", [a, b], {}, [dev("bt-a", "Headphones")]), ["bt-b"]);
+});
