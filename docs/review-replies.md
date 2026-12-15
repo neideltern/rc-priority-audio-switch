@@ -64,3 +64,15 @@ repository's commits `65ea76f`, `985e446`, `c8dcef8` and `20f2b7e`; the PR gets 
 > 10. The device list uses `useCachedPromise` with periodic `revalidate`.
 >
 > Unit tests for the priority logic (including the new cases) live in my repository: https://github.com/neideltern/rc-priority-audio-switch
+
+---
+
+## Second round (Confidence 4/5)
+
+**P1 Automatic work undoes manual choices** (thread on `auto-switcher.ts`, lines 69–72; the code it quotes is from the earlier push)
+
+> Fixed in the latest push. Every switch in a direction now goes through a cross-process lock (`src/switch-lock.ts`, a lock file created with the exclusive `wx` flag). `applyPriorities` runs only when the lock is free; Select Device and Cycle wait for it, so an older automatic run can no longer finish after a manual choice. In addition, an automatic run that finds a newer snapshot than the one it started from changes neither the device nor the snapshot (`sameSnapshot`).
+
+**P2 Connection changes can be skipped** (thread on `auto-switcher.ts`, `applyPriorities`)
+
+> Fixed. `applyPriorities` now returns whether it ran. When the open list's run is skipped because another switch holds the lock, the list tries again 500 ms later (and keeps doing so until the lock is free), so a change seen while the background command was running is applied with the devices as they are then.
